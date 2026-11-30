@@ -19,6 +19,7 @@ window.AT = window.AT || {};
         await Promise.all([
           document.fonts.load('700 100px "Bricolage Grotesque"', 'TRAÇApp 12'),
           document.fonts.load('400 16px Escolar', 'Nom: Data: àéç'),
+          document.fonts.load('400 16px "Escolar Puntets"', 'abc àéç'),
           document.fonts.load('700 16px Nunito'),
           document.fonts.load('400 16px Nunito'),
           document.fonts.load('300 16px Nunito', 'ABC123'),
@@ -170,6 +171,7 @@ window.AT = window.AT || {};
   function dibuixaUnitat(un, estat, ox, y0, u) {
     const g = s('g', { transform: `translate(${AT.n(ox, 3)} ${AT.n(y0, 3)}) scale(${AT.n(u / 100, 5)})` });
     if (un.esTraç) { g.append(AT.tracos.dibuixa(un, estat)); return g; } // traç de grafomotricitat
+    if (un.escolar) { g.append(AT.escolar.dibuixa(un, estat)); return g; } // exercicis en Escolar1
     if (un.tracos) { g.append(AT.paraula.dibuixa(un, estat)); return g; } // paraula o frase
     un.parts.forEach(p => {
       const e = lletraEnEstat(p.dl, estat);
@@ -184,7 +186,8 @@ window.AT = window.AT || {};
     const u = mida(fitxa.curs, 'caligrafia', bloc.mida);
     const esSerie = bloc.tipus === 'serie';
     const text = bloc.tipus === 'paraula' ? (bloc.text || '') : esSerie ? (AT.TRACOS[bloc.forma] || {}).nom || '' : AT.motor.lletraDeBloc(bloc, fitxa);
-    const un = bloc.tipus === 'paraula' ? AT.paraula.construeix(text) : esSerie ? AT.tracos.unitat(bloc.forma, Number(bloc.alcadaTraç) || 2) : unitat(text);
+    /* les files de lletres i les paraules s'escriuen amb l'Escolar1; els traços, amb el seu dibuix */
+    const un = esSerie ? AT.tracos.unitat(bloc.forma, Number(bloc.alcadaTraç) || 2) : AT.escolar.construeix(text);
     const inici = 8 * PX, marge = 6 * PX;
     let reduida = false, uTriada = u;
     /* Una paraula o frase que no hi cap es fa més petita fins que hi càpiga */

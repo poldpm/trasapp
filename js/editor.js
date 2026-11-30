@@ -142,8 +142,8 @@ window.AT = window.AT || {};
     const pinta = () => {
       const c = AT.motor.columnesDeFila(b, fitxa, W_CONTINGUT());
       const actual = JSON.stringify(c.estats);
-      /* a les paraules no hi ha punts verd i vermell ni fletxes: aquestes opcions no hi surten */
-      const esParaula = b.tipus === 'paraula';
+      /* les paraules i les files de lletres van en Escolar1: no hi ha punts verd i vermell ni fletxes */
+      const esParaula = b.tipus === 'paraula' || b.tipus === 'fila';
       const estats = esParaula ? AT.motor.ESTATS.filter(([k]) => k !== 'punts' && k !== 'fletxes') : AT.motor.ESTATS;
       const patrons = esParaula ? AT.motor.PATRONS.filter(([, p]) => !p.includes('punts')).concat([['Model i en blanc', ['model', 'buit']]]) : AT.motor.PATRONS;
       zona.replaceChildren(

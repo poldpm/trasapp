@@ -434,6 +434,8 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .capb-etiqueta { font: 400 14pt var(--f-fitxa); color: #555; }
 /* Tipografia Escolar1 (© Antonio Herrera Infantes): enunciats, textos i «Nom»/«Data» de les fitxes */
 @font-face { font-family: 'Escolar'; src: url('../fonts/escolar.woff2') format('woff2'), url('../fonts/escolar.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+/* Escolar4 Puntos (© Antonio Herrera Infantes): el text per resseguir dels exercicis */
+@font-face { font-family: 'Escolar Puntets'; src: url('../fonts/escolar-puntets.woff2') format('woff2'), url('../fonts/escolar-puntets.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
 .capb-etiqueta.lligada { font-family: 'Escolar', var(--f-fitxa); }
 /* L'Escolar té la «x» petita (0,34 de l'eme): s'iguala a la mida de lectura habitual de les fitxes */
 .enunciat, .bloc-text, .capb-etiqueta, .capd-curs { font-size-adjust: 0.47; }

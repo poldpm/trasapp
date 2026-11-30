@@ -9,7 +9,9 @@ const keep = head.split('\n').filter(l => /<title>|claude:viewport|name="descrip
 /* la tipografia Escolar va dins de la pàgina (una pàgina sola no pot carregar fitxers del costat) */
 const css = fs.readFileSync(path.join(dir, 'css/app.css'), 'utf8')
   .replace(/url\('\.\.\/fonts\/escolar\.woff2'\) format\('woff2'\), url\('\.\.\/fonts\/escolar\.ttf'\) format\('truetype'\)/,
-    "url('data:font/woff2;base64," + fs.readFileSync(path.join(dir, 'fonts/escolar.woff2')).toString('base64') + "') format('woff2')");
+    "url('data:font/woff2;base64," + fs.readFileSync(path.join(dir, 'fonts/escolar.woff2')).toString('base64') + "') format('woff2')")
+  .replace(/url\('\.\.\/fonts\/escolar-puntets\.woff2'\) format\('woff2'\), url\('\.\.\/fonts\/escolar-puntets\.ttf'\) format\('truetype'\)/,
+    "url('data:font/woff2;base64," + fs.readFileSync(path.join(dir, 'fonts/escolar-puntets.woff2')).toString('base64') + "') format('woff2')");
 const cos = body
   .replace(/<script src="([^"]+)"><\/script>/g, (_, src) => '<script>\n' + fs.readFileSync(path.join(dir, src), 'utf8') + '\n</script>');
 const out = `${keep}\n<style>\n${css}\n</style>\n<script>document.documentElement.lang='ca';</script>\n${cos}`;

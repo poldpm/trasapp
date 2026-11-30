@@ -29,7 +29,7 @@ window.AT = window.AT || {};
   /* Amplada d'un text en mm, en lligada o en pal */
   function amplada(text, lletra, u) {
     if (lletra === 'pal') return ampladaPal(text, u);
-    const g = AT.paraula.construeix(text);
+    const g = AT.escolar.construeix(text);
     return g.buida ? 0 : (g.dre - g.esq) * u;
   }
 
@@ -67,7 +67,7 @@ window.AT = window.AT || {};
       else svg.append(s('text', Object.assign(attrs, { 'font-family': 'Raleway, sans-serif', 'font-weight': 300, fill: estil === 'gris' ? COL.repas : COL.model }), text));
       return wt <= w - 2 * marge;
     }
-    const g = AT.paraula.construeix(text);
+    const g = AT.escolar.construeix(text);
     if (g.buida) return true;
     let mu = u;
     const wt = (g.dre - g.esq) * u;
@@ -76,7 +76,7 @@ window.AT = window.AT || {};
     const ox = x + (w - ample) / 2 - g.esq * mu;
     /* la línia de base de la lletra coincideix amb la segona línia de la caixa */
     const grup = s('g', { transform: `translate(${AT.n(ox, 3)} ${AT.n(y + 2 * u - 2 * mu, 3)}) scale(${AT.n(mu / 100, 5)})` });
-    grup.append(AT.paraula.dibuixa(g, estil === 'model' ? 'model' : estil));
+    grup.append(AT.escolar.dibuixa(g, estil === 'model' ? 'model' : estil));
     svg.append(grup);
     return wt <= w - 2 * marge;
   }
