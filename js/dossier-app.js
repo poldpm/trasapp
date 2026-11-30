@@ -91,7 +91,7 @@ window.AT = window.AT || {};
       tanca();
     };
     const reinicia = () => pregunta('Es perdran els canvis que hi hagis fet i tornarà a ser com l’ha preparat TRAÇApp. Continuem?', 'Torna a començar', () => {
-      AT.store.generaProposta(curs, mes); actual = 0; tot(); AT.avis('Dossier refet');
+      AT.store.generaProposta(curs, mes, true); actual = 0; tot(); AT.avis('Dossier refet');
     });
 
     const titolId = 'dossier-app-titol';

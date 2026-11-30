@@ -315,18 +315,20 @@ window.AT = window.AT || {};
   }
 
   /* Converteix les definicions en fitxes completes (encara sense desar) */
-  function construeix(def, curs, mes, proposta) {
-    const ara = Date.now();
+  /* Les fitxes que fa l'app tenen un identificador fix (el mateix a tots els ordinadors) i una data fixa:
+     així, quan es comparteixen al Drive, no es dupliquen i qualsevol canvi d'una mestra hi passa per davant. */
+  const DATA_BASE = Date.UTC(2026, 8, 1);
+  function construeix(def, curs, mes, proposta, ara = DATA_BASE) {
     return def().map((d, i) => {
       const f = {
-        id: AT.uid(), curs, mes, area: d.area, ordre: i + 1, proposta: proposta || undefined,
+        id: (proposta ? 'p-' : 'e-') + curs + '-' + mes + '-' + i, curs, mes, area: d.area, ordre: i + 1, proposta: proposta || undefined,
         titol: d.titol || (d.lletres ? AT.titolLletres(d.lletres) : 'Fitxa'),
         titolAuto: !d.titol && !!d.lletres,
         lletres: d.lletres, mostra: d.mostra, sincronitza: d.sincronitza,
         compost: d.compost, dades: d.dades ? AT.clona(d.dades) : undefined,
         capcalera: d.capcalera !== false,
         blocs: (d.blocs || []).map(b => Object.assign(AT.clona(AT.config.blocs[b.tipus] || {}), b, { id: AT.uid() })),
-        creat: ara + i, modificat: ara, esborrany: false
+        creat: ara + i, modificat: ara + i, esborrany: false
       };
       Object.keys(f).forEach(k => f[k] === undefined && delete f[k]);
       ajusta(f);
@@ -345,10 +347,13 @@ window.AT = window.AT || {};
     MESOS_ESCOLA.forEach(m => { AT.dossiersEscola[curs][m] = AT.dossiersApp[curs][m]; delete AT.dossiersApp[curs][m]; });
   });
 
-  AT.dossierApp = function (curs, mes) {
+  /* «refer»: «Torna a començar» fa el dossier de nou amb data d'ara, perquè passi per davant dels canvis */
+  AT.dossierApp = function (curs, mes, refer) {
     const def = (AT.dossiersApp[curs] || {})[mes];
-    return def ? construeix(def, curs, mes, true) : [];
+    return def ? construeix(def, curs, mes, true, refer ? Date.now() : DATA_BASE) : [];
   };
+  AT.idFitxaApp = (proposta, curs, mes, i) => (proposta ? 'p-' : 'e-') + curs + '-' + mes + '-' + i;
+  AT.DATA_BASE_APP = DATA_BASE;
   AT.dossierEscola = function (curs, mes) {
     const def = (AT.dossiersEscola[curs] || {})[mes];
     return def ? construeix(def, curs, mes, false) : [];

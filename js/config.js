@@ -4,7 +4,7 @@
 window.AT = window.AT || {};
 
 AT.config = {
-  versio: '0.7',
+  versio: '0.8',
 
   /* Full A4 en mil·límetres. Marges iguals que la «Plantilla fitxes» oficial (72 pt = 25,4 mm). */
   full: {

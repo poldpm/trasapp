@@ -1,11 +1,14 @@
 /* TRAÇApp — desament local (al navegador d'aquest ordinador)
    Les fitxes es guarden a localStorage. Si el navegador no ho permet
-   (finestra privada, dades bloquejades) l'app continua funcionant en memòria. */
+   (finestra privada, dades bloquejades) l'app continua funcionant en memòria.
+   Si l'escola ha connectat el Drive (js/nuvol.js), cada canvi també s'hi envia:
+   - «tombes»: fitxes esborrades (id → data), perquè l'esborrat arribi als altres ordinadors;
+   - «sync.enviats»: la data de cada fitxa que el Drive ja té, per saber què falta enviar. */
 window.AT = window.AT || {};
 
 (function () {
   const CLAU = 'artdeltrac.v1';
-  let dades = { fitxes: [], config: { logo: null, titolDefecte: 'Art del traç' } };
+  let dades = { fitxes: [], config: { logo: null, titolDefecte: 'Art del traç' }, tombes: {}, sync: { enviats: {}, ultim: 0 } };
   let persistent = true;
 
   function llegeix() {
@@ -13,7 +16,8 @@ window.AT = window.AT || {};
       const t = localStorage.getItem(CLAU);
       if (t) {
         const d = JSON.parse(t);
-        dades = { fitxes: Array.isArray(d.fitxes) ? d.fitxes : [], config: Object.assign(dades.config, d.config || {}) };
+        dades = { fitxes: Array.isArray(d.fitxes) ? d.fitxes : [], config: Object.assign(dades.config, d.config || {}),
+          tombes: d.tombes || {}, sync: Object.assign({ enviats: {}, ultim: 0 }, d.sync || {}) };
       }
     } catch (e) { persistent = false; }
   }
@@ -21,6 +25,7 @@ window.AT = window.AT || {};
   function escriu() {
     try {
       localStorage.setItem(CLAU, JSON.stringify(dades));
+      if (AT.nuvol) AT.nuvol.programa();
       return true;
     } catch (e) {
       if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
@@ -30,6 +35,11 @@ window.AT = window.AT || {};
       }
       return false;
     }
+  }
+
+  /* Desa sense avisar el Drive (per als canvis que ja venen del Drive) */
+  function escriuSenseEnviar() {
+    try { localStorage.setItem(CLAU, JSON.stringify(dades)); } catch (e) { /* ja s'avisa a escriu() */ }
   }
 
   llegeix();
@@ -78,10 +88,13 @@ window.AT = window.AT || {};
       return escriu();
     },
     esborra(id) {
-      dades.fitxes = dades.fitxes.filter(f => f.id !== id);
+      const f = this.fitxa(id);
+      dades.fitxes = dades.fitxes.filter(x => x.id !== id);
+      if (f && !f.esborrany) dades.tombes[id] = Date.now();
       escriu();
     },
     esborraTot() {
+      dades.fitxes.forEach(f => { if (!f.esborrany) dades.tombes[f.id] = Date.now(); });
       dades.fitxes = [];
       escriu();
     },
@@ -127,6 +140,7 @@ window.AT = window.AT || {};
       const i = llista.indexOf(f), j = i + d;
       if (j < 0 || j >= llista.length) return;
       [llista[i].ordre, llista[j].ordre] = [llista[j].ordre, llista[i].ordre];
+      llista[i].modificat = llista[j].modificat = Date.now();
       escriu();
     },
 
@@ -134,7 +148,7 @@ window.AT = window.AT || {};
        normal del mes, si encara és buit. Si després s'esborren fitxes, no tornen a aparèixer. */
     sembraDossiersEscola() {
       const fets = dades.config.dossiersEscola || {};
-      let canvi = false;
+      let canvi = this.fixaIdentificadors();
       /* fitxes d'una versió anterior, quan aquests mesos eren «Dossier TRAÇApp» */
       const abans = dades.fitxes.length;
       dades.fitxes = dades.fitxes.filter(f => !(f.proposta && AT.dossiersEscola[f.curs] && AT.dossiersEscola[f.curs][f.mes]));
@@ -166,14 +180,36 @@ window.AT = window.AT || {};
       if (canvi) escriu();
     },
 
+    /* Les fitxes que fa l'app passen a tenir identificador fix (el mateix a tots els ordinadors), perquè
+       en compartir-les al Drive no es dupliquin. Només les que ningú no ha tocat; la resta es respecten. */
+    fixaIdentificadors() {
+      if (dades.config.idsFixos) return false;
+      const fixa = (locals, noves) => locals.forEach(f => {
+        if (f.modificat > f.creat || /^[ep]-/.test(f.id)) return;
+        const n = noves.find(x => x.titol === f.titol);
+        if (!n || this.fitxa(n.id)) return;
+        f.id = n.id; f.creat = n.creat; f.modificat = n.modificat;
+      });
+      Object.keys(AT.dossiersEscola).forEach(curs => Object.keys(AT.dossiersEscola[curs]).forEach(mes =>
+        fixa(this.dossier(curs, mes), AT.dossierEscola(curs, mes))));
+      Object.keys(AT.dossiersApp).forEach(curs => Object.keys(AT.dossiersApp[curs]).forEach(mes =>
+        fixa(this.proposta(curs, mes), AT.dossierApp(curs, mes))));
+      dades.config.idsFixos = true;
+      return true;
+    },
+
     /* «Dossier TRAÇApp»: el dossier ja fet de cada mes. Es crea la primera vegada que s'obre
        i després es desa com qualsevol fitxa, amb els canvis que hi facin les mestres. */
     proposta(curs, mes) {
       return dades.fitxes.filter(f => f.proposta && f.curs === curs && f.mes === mes).sort((a, b) => (a.ordre || 0) - (b.ordre || 0));
     },
-    generaProposta(curs, mes) {
+    generaProposta(curs, mes, refer) {
+      /* la primera vegada no es tornen a fer les fitxes que una mestra ja havia esborrat */
+      const noves = AT.dossierApp(curs, mes, refer).filter(n => refer || !dades.tombes[n.id]);
+      /* les fitxes que ja no hi seran s'esborren també dels altres ordinadors */
+      dades.fitxes.filter(f => f.proposta && f.curs === curs && f.mes === mes && !noves.some(n => n.id === f.id)).forEach(f => { dades.tombes[f.id] = Date.now(); });
       dades.fitxes = dades.fitxes.filter(f => !(f.proposta && f.curs === curs && f.mes === mes));
-      const noves = AT.dossierApp(curs, mes);
+      noves.forEach(n => { delete dades.tombes[n.id]; });
       dades.fitxes.push(...noves);
       escriu();
       return noves;
@@ -199,6 +235,7 @@ window.AT = window.AT || {};
       const i = llista.indexOf(f), j = i + d;
       if (j < 0 || j >= llista.length) return;
       [llista[i].ordre, llista[j].ordre] = [llista[j].ordre, llista[i].ordre];
+      llista[i].modificat = llista[j].modificat = Date.now();
       escriu();
     },
 
@@ -224,6 +261,48 @@ window.AT = window.AT || {};
       if (dades.fitxes.length !== abans) escriu();
     },
 
+    /* ---------- Drive de l'escola (ho fa servir js/nuvol.js) ---------- */
+    /* El que el Drive encara no té: fitxes noves o canviades i fitxes esborrades */
+    pendents() {
+      const env = dades.sync.enviats, out = [];
+      dades.fitxes.forEach(f => { if (!f.esborrany && env[f.id] !== f.modificat) out.push(f); });
+      Object.keys(dades.tombes).forEach(id => { if (env[id] !== -dades.tombes[id]) out.push({ id, esborrada: true, modificat: dades.tombes[id] }); });
+      return out;
+    },
+    marcaEnviats(llista) {
+      llista.forEach(f => { dades.sync.enviats[f.id] = f.esborrada ? -f.modificat : f.modificat; });
+      escriuSenseEnviar();
+    },
+    ultimaRecepcio: () => dades.sync.ultim || 0,
+    /* Aplica el que arriba del Drive: guanya sempre la versió més nova. Torna quantes fitxes han canviat. */
+    aplicaRemot(llista, ara) {
+      let n = 0;
+      llista.forEach(r => {
+        if (!r || !r.id) return;
+        delete r.rebut;
+        const l = this.fitxa(r.id), tomba = dades.tombes[r.id];
+        if (r.esborrada) {
+          dades.sync.enviats[r.id] = -r.modificat;
+          if (l && (l.modificat || 0) > r.modificat) return;          // aquí s'ha tornat a canviar després
+          if (l) { dades.fitxes = dades.fitxes.filter(x => x.id !== r.id); n++; }
+          dades.tombes[r.id] = Math.max(tomba || 0, r.modificat);
+          return;
+        }
+        dades.sync.enviats[r.id] = r.modificat;
+        if (tomba && tomba >= r.modificat) return;                      // aquí s'ha esborrat després
+        if (!l || r.modificat > (l.modificat || 0)) {
+          if (l) dades.fitxes[dades.fitxes.indexOf(l)] = r; else dades.fitxes.push(r);
+          delete dades.tombes[r.id];
+          n++;
+        }
+      });
+      if (ara) dades.sync.ultim = ara;
+      escriuSenseEnviar();
+      return n;
+    },
+    /* En connectar un Drive nou, tot s'hi ha d'enviar de nou */
+    reiniciaSync() { dades.sync = { enviats: {}, ultim: 0 }; escriuSenseEnviar(); },
+
     exporta() {
       return JSON.stringify({ app: 'tracapp', versio: AT.config.versio, exportat: new Date().toISOString(), fitxes: dades.fitxes }, null, 1);
     },
@@ -233,7 +312,7 @@ window.AT = window.AT || {};
       let n = 0;
       d.fitxes.forEach(f => {
         if (!f || !f.id || !Array.isArray(f.blocs)) return;
-        if (!this.fitxa(f.id)) { f.esborrany = false; dades.fitxes.push(f); n++; }
+        if (!this.fitxa(f.id)) { f.esborrany = false; f.modificat = Math.max(f.modificat || 0, 1); dades.fitxes.push(f); delete dades.tombes[f.id]; n++; }
       });
       escriu();
       return n;

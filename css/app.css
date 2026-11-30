@@ -598,3 +598,31 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
   .cap-app-accions { width: 100%; }
   .cap-app-accions .boto-primari { flex: 1 1 100%; }
 }
+
+/* ---------- Drive de l'escola ---------- */
+.estat-drive { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ok); text-decoration: none; padding: 6px 10px; border-radius: 999px; background: #EAF4EE; white-space: nowrap; }
+.estat-drive[hidden] { display: none; }
+.estat-drive.estat-desant { color: var(--tinta-2); background: var(--fons); }
+.estat-drive.estat-error { color: var(--perill); background: #FBEAEC; }
+.estat-drive-text { font-weight: 600; }
+.estat-drive-text.estat-ok { color: var(--ok) !important; }
+.estat-drive-text.estat-error { color: var(--perill) !important; }
+.drive-opcio { border: 1px solid var(--linia); border-radius: 10px; padding: 12px 14px; }
+.drive-opcio summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.drive-opcio[open] { display: flex; flex-direction: column; gap: 10px; }
+.passos-drive { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; color: var(--tinta); }
+.passos-drive li { line-height: 1.5; }
+.passos-drive .boto { margin-right: 6px; }
+.codi-script { display: block; width: 100%; margin-top: 8px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--linia-forta); border-radius: 8px; padding: 8px; resize: vertical; background: var(--fons); }
+.codi-script[hidden] { display: none; }
+.fila-camp { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.fila-camp input { flex: 1 1 240px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--linia-forta); border-radius: 8px; font: inherit; }
+@media (max-width: 640px) { .estat-drive { font-size: 0; gap: 0; padding: 6px; } }
+/* L'indicador del Drive va a la dreta de la barra; al mòbil, al costat del logotip */
+.barra-app-dins .nav-principal { margin-left: auto; }
+.barra-app-dins .estat-drive { margin-left: 12px; }
+@media (max-width: 640px) {
+  .barra-app-dins .marca { order: 1; }
+  .barra-app-dins .estat-drive { order: 2; margin-left: auto; }
+  .barra-app-dins .nav-principal { order: 3; margin-left: 0; }
+}

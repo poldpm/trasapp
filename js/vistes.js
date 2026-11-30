@@ -272,6 +272,83 @@ window.AT = window.AT || {};
       zona);
   };
 
+  /* ---------- Drive de l'escola ---------- */
+  function seccioDrive() {
+    const zona = h('section', { class: 'bloc-config', id: 'drive' });
+    const copia = (text, avis) => {
+      const fet = () => AT.avis(avis);
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(fet, () => AT.avis('El navegador no deixa copiar sol: el text ja està seleccionat, prem Ctrl+C.', 'error'));
+    };
+    const pinta = () => {
+      if (AT.nuvol.connectat()) {
+        const e = AT.nuvol.estat();
+        const enllac = AT.nuvol.enllac();
+        const confirma = h('div', { class: 'confirma', hidden: true },
+          h('span', null, 'Aquest ordinador deixarà de desar al Drive. Les fitxes que ja hi ha no s’esborren.'),
+          h('button', { class: 'boto boto-perill boto-petit', type: 'button', onclick: () => { AT.nuvol.desconnecta(); pinta(); } }, 'Desconnecta'),
+          h('button', { class: 'boto boto-petit', type: 'button', onclick: () => { confirma.hidden = true; } }, 'Cancel·la'));
+        zona.replaceChildren(
+          h('h2', null, 'Drive de l’escola'),
+          h('p', null, 'Les fitxes es desen al Drive de l’escola i les veuen totes les mestres connectades. Cada canvi s’hi envia sol, uns segons després de fer-lo.'),
+          h('p', { class: 'estat-drive-text estat-' + e.estat }, e.estat === 'error' ? e.missatge : e.estat === 'desant' ? 'Desant al Drive…' : 'Connectat' + (e.ultimaVegada ? ' · última sincronització a les ' + new Date(e.ultimaVegada).toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }) : '')),
+          h('div', { class: 'fila-botons' },
+            h('button', { class: 'boto boto-primari', type: 'button', onclick: async () => { await AT.nuvol.sincronitza(); pinta(); } }, 'Sincronitza ara'),
+            h('button', { class: 'boto', type: 'button', onclick: () => copia(enllac, 'Enllaç copiat. Envia’l a les altres mestres.') }, icona('copia', 18), 'Copia l’enllaç per a les altres mestres'),
+            h('button', { class: 'boto', type: 'button', onclick: () => { confirma.hidden = false; } }, 'Desconnecta')),
+          h('p', { class: 'meta' }, 'Qui obri l’enllaç queda connectat al Drive amb aquell ordinador. Comparteix-lo només amb mestres de l’escola.'),
+          confirma);
+        return;
+      }
+      /* No connectat: dues maneres, amb un enllaç d'una altra mestra o preparant el script */
+      let clau = sessionStorage.getItem('tracapp-clau-nova') || '';
+      const codi = h('textarea', { class: 'codi-script', readonly: true, rows: 6, 'aria-label': 'Codi del script' });
+      const preparaCodi = () => {
+        if (!clau) { clau = AT.nuvol.novaClau(); try { sessionStorage.setItem('tracapp-clau-nova', clau); } catch (e) { /* res */ } }
+        codi.value = AT.nuvol.codiScript(clau);
+        codi.hidden = false;
+        codi.focus(); codi.select(); // si el navegador no deixa copiar sol, ja queda seleccionat per fer Ctrl+C
+        copia(codi.value, 'Codi copiat. Ara enganxa’l a script.google.com.');
+      };
+      codi.hidden = !clau; if (clau) codi.value = AT.nuvol.codiScript(clau);
+      const entradaUrl = h('input', { type: 'url', id: 'drive-url', placeholder: 'https://script.google.com/macros/s/…/exec' });
+      const entradaEnllac = h('input', { type: 'text', id: 'drive-enllac', placeholder: 'https://poldpm.github.io/trasapp/#connecta=…' });
+      const error = h('p', { class: 'nota-alerta', hidden: true, 'aria-live': 'polite' });
+      const intenta = async (url, k, boto) => {
+        error.hidden = true; boto.disabled = true; const t = boto.textContent; boto.textContent = 'Connectant…';
+        try { await AT.nuvol.connecta(url, k); try { sessionStorage.removeItem('tracapp-clau-nova'); } catch (e) { /* res */ } AT.avis('Connectat al Drive de l’escola'); pinta(); }
+        catch (e) { error.textContent = e.message; error.hidden = false; boto.disabled = false; boto.textContent = t; }
+      };
+      const botoEnllac = h('button', { class: 'boto boto-primari', type: 'button', onclick: () => {
+        const v = entradaEnllac.value.trim(), m = v.match(/#connecta=([A-Za-z0-9+/=]+)/);
+        if (!m) { error.textContent = 'Aquest no és un enllaç de connexió de TRAÇApp.'; error.hidden = false; return; }
+        const d = AT.nuvol.llegeixEnllac(m[1]); intenta(d.url, d.clau, botoEnllac);
+      } }, 'Connecta');
+      const botoUrl = h('button', { class: 'boto boto-primari', type: 'button', onclick: () => {
+        if (!clau) { error.textContent = 'Primer copia el codi del pas 1: porta la clau.'; error.hidden = false; return; }
+        intenta(entradaUrl.value, clau, botoUrl);
+      } }, 'Connecta');
+      zona.replaceChildren(
+        h('h2', null, 'Drive de l’escola'),
+        h('p', null, 'Connecta l’app al Drive de l’escola perquè les fitxes es desin allà i les vegin totes les mestres des de qualsevol ordinador.'),
+        h('details', { class: 'drive-opcio', open: true },
+          h('summary', null, 'Tinc l’enllaç que m’ha passat una altra mestra'),
+          h('p', null, 'Obre l’enllaç directament o enganxa’l aquí.'),
+          h('div', { class: 'fila-camp' }, entradaEnllac, botoEnllac)),
+        h('details', { class: 'drive-opcio' },
+          h('summary', null, 'Connectar-lo per primera vegada (una sola vegada per a tota l’escola)'),
+          h('ol', { class: 'passos-drive' },
+            h('li', null, h('button', { class: 'boto', type: 'button', onclick: preparaCodi }, icona('copia', 18), 'Copia el codi del script'), ' Porta una clau secreta nova.', codi),
+            h('li', null, 'Amb el compte de Google de l’escola, ves a ', h('a', { href: 'https://script.google.com/home/projects/create', target: '_blank', rel: 'noopener' }, 'script.google.com'), ', esborra el que hi ha i enganxa-hi el codi. Desa’l amb el nom «TRAÇApp».'),
+            h('li', null, 'Tria la funció «prepara» a dalt i prem «Executa». Dona-li permís per al Drive: crearà la carpeta «TRAÇApp».'),
+            h('li', null, 'Prem «Implementa» › «Implementació nova» › tipus «Aplicació web». A «Executa com a» tria «Jo» i a «Qui hi té accés», «Qualsevol». Prem «Implementa» i copia l’URL de l’aplicació web.'),
+            h('li', null, 'Enganxa l’URL aquí i prem «Connecta».', h('div', { class: 'fila-camp' }, entradaUrl, botoUrl)))),
+        error);
+    };
+    pinta();
+    AT.nuvol.escolta(() => { if (zona.isConnected && AT.nuvol.connectat()) pinta(); });
+    return zona;
+  }
+
   /* ---------- Configuració ---------- */
   AT.vistes.configuracio = function () {
     const entradaImport = h('input', {
@@ -301,9 +378,10 @@ window.AT = window.AT || {};
     const v = h('div', { class: 'vista vista-estreta' },
       molles([{ ruta: 'inici', text: 'Inici' }, { text: 'Configuració' }]),
       h('h1', { class: 'titol-vista' }, 'Configuració'),
+      seccioDrive(),
       h('section', { class: 'bloc-config' },
         h('h2', null, 'Còpia de seguretat'),
-        h('p', null, 'Les fitxes es desen en aquest navegador. Baixa’n una còpia per passar-les a un altre ordinador o compartir-les amb una altra mestra.'),
+        h('p', null, 'Les fitxes també es desen en aquest navegador. Baixa’n una còpia en un fitxer quan vulguis.'),
         h('div', { class: 'fila-botons' },
           h('button', { class: 'boto', type: 'button', onclick: exporta }, icona('baixa', 18), 'Baixa totes les fitxes'),
           h('label', { class: 'boto', for: 'cfg-importa' }, icona('puja', 18), 'Importa fitxes'), entradaImport),
