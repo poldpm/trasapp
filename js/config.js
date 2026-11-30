@@ -4,7 +4,7 @@
 window.AT = window.AT || {};
 
 AT.config = {
-  versio: '0.6',
+  versio: '0.7',
 
   /* Full A4 en mil·límetres. Marges iguals que la «Plantilla fitxes» oficial (72 pt = 25,4 mm). */
   full: {
@@ -187,7 +187,7 @@ AT.models = {
       text: 'La dita en lligada i en pal, amb caixes buides per copiar-la i sanefa.',
       crea: (c, mes) => ({
         titol: 'Dita ' + mes.toLowerCase(), compost: 'dita',
-        dades: { titol: 'Dita', dita: '', estil: 'puntets', caixesBuides: 2, imatge: null,
+        dades: { titol: 'Dita', dita: '', estil: 'puntets', caixesBuides: 'auto', imatge: null,
           sanefa: { modeSanefa: 'forma', forma: 'ones', model: 2, resta: 'referencies' },
           versions: { lligada: true, pal: true } }
       })

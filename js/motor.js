@@ -40,6 +40,10 @@ window.AT = window.AT || {};
   };
   AT.motor.mida = mida;
 
+  /* Espai entre pautes que tria la mestra per a tota la fitxa: normal, 1,5 o doble.
+     Amb 1,5 s'afegeix mitja pauta d'aire entre files, i amb doble, una pauta sencera. */
+  AT.motor.aireExtra = (fitxa, u) => Math.max(0, (Number(fitxa && fitxa.espaiat) || 1) - 1) * 3 * u;
+
   /* ---------- Lletres de l'escola ---------- */
   const L = AT.LLETRES;
   const COL = L.colors; // model, repas, verd, vermell, taronja, fletxa
@@ -203,7 +207,7 @@ window.AT = window.AT || {};
   AT.motor.fila = function (bloc, fitxa, W) {
     const c = AT.motor.columnesDeFila(bloc, fitxa, W);
     const { u, un, ampleCol, inici, separacio, marge, n, estat } = c;
-    const aire = Math.max(4, 0.4 * u);
+    const aire = Math.max(4, 0.4 * u) + AT.motor.aireExtra(fitxa, u);
     /* La q acaba amb el punt vermell sota la línia de baix (y = −1,2): s'hi afegeix aire a sota
        perquè el punt no toqui la fila següent. */
     let baixa = 0;
@@ -494,7 +498,8 @@ window.AT = window.AT || {};
       const sep = pag.items.length ? ENTRE_BLOCS : 0;
       const enun = bloc.enunciat && bloc.enunciat.trim() ? ENUNCIAT : 0;
       if (bloc.tipus === 'espai' || bloc.tipus === 'imatge') {
-        const alt = bloc.alcada === 'auto' ? 30 : Number(bloc.alcada) || 60;
+        /* «Omple el full»: com a mínim 3 cm; l'espai invisible (el que empeny la sanefa avall) pot quedar a zero */
+        const alt = bloc.alcada === 'auto' ? (bloc.invisible ? 0 : 30) : (Number.isFinite(Number(bloc.alcada)) && bloc.alcada !== null && bloc.alcada !== '' ? Number(bloc.alcada) : 60);
         if (pag.usat + sep + enun + alt > pag.cap + 0.01) pag = nova();
         const s0 = pag.items.length ? ENTRE_BLOCS : 0;
         pag.items.push({ tipus: 'enunciat', bloc, alt: s0 + enun, sep: s0 });
@@ -595,7 +600,7 @@ window.AT = window.AT || {};
           it.el.style.marginBottom = '3mm';
           cos.append(it.el);
         } else if (it.tipus === 'espai') {
-          cos.append(h('div', { class: 'espai-dibuix', style: { height: it.alt + 'mm' } }));
+          cos.append(h('div', { class: it.bloc.invisible ? 'espai-buit' : 'espai-dibuix', style: { height: it.alt + 'mm', flex: 'none' } }));
         } else if (it.tipus === 'imatge') {
           cos.append(h('div', { class: 'imatge-bloc', style: { height: it.alt + 'mm' } },
             it.bloc.src ? h('img', { src: AT.srcImatge(it.bloc.src), alt: '', style: midaDibuix(it.bloc.mida) }) : h('span', { class: 'nomes-pantalla imatge-buida-full' }, 'Aquí anirà el dibuix. Puja’l des de l’editor.')));

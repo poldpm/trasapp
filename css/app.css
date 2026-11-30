@@ -432,6 +432,10 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .capb-camps { display: flex; flex-direction: column; gap: 3mm; }
 .capb-camp { display: flex; align-items: center; justify-content: flex-end; gap: 3mm; }
 .capb-etiqueta { font: 400 14pt var(--f-fitxa); color: #737373; }
+/* «Nom» i «Data» en lligada: tipografia Escolar de l'escola (pendent del fitxer de la font). */
+.capb-etiqueta.lligada { font-family: 'Escolar', var(--f-fitxa); }
+.capb-etiqueta.pal { letter-spacing: 0.3pt; }
+.espai-buit { flex: none; }
 .capb + .cos { padding-top: 0; }
 .imatge-bloc { flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .imatge-bloc img { width: 100%; height: 100%; object-fit: contain; display: block; }

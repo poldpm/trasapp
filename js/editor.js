@@ -556,7 +556,7 @@ window.AT = window.AT || {};
       camp('Dita', h('textarea', { id: 'c-dita', rows: 3, placeholder: 'El sol de setembre madura el codonyer.', oninput: e => { d.dita = e.target.value; canvi(true); } }, d.dita || ''), 'c-dita',
         'Escriu-la normal. Es parteix sola en línies; si vols triar on es parteix, fes un salt de línia.' + (esPortada ? ' A la versió PI no hi surt.' : '')),
       segmentat('Com es veu', 'c-estil', [['puntets', 'Per resseguir'], ['model', 'Model per copiar']], d.estil || 'puntets', v => { d.estil = v; canvi(true); }),
-      esPortada ? null : segmentat('Caixes buides per escriure', 'c-buides', [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], d.caixesBuides || 0, v => { d.caixesBuides = Number(v); canvi(true); }),
+      esPortada ? null : segmentat('Caixes buides per copiar-la', 'c-buides', [['auto', 'Com la dita'], ['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], d.caixesBuides === undefined || d.caixesBuides === 'auto' ? 'auto' : String(d.caixesBuides), v => { d.caixesBuides = v === 'auto' ? 'auto' : Number(v); canvi(true); }),
       h('fieldset', { class: 'camp' }, h('legend', { class: 'etiqueta' }, 'Versions que surten'),
         h('div', { class: 'fila-botons' }, c.versions.map(([k, nom]) => casella('c-v-' + k, nom, d.versions[k] !== false, v => { d.versions[k] = v; canvi(true); })))),
       h('div', { class: 'separador' }),
@@ -698,7 +698,9 @@ window.AT = window.AT || {};
       h('h2', { class: 'panell-titol' }, 'Capçalera'),
       camp('Títol de la fitxa', entradaTitol, idT, fitxa.titolAuto ? 'Es posa sol amb les lletres de la fitxa fins que l’escrius tu.' : null),
       opts.incrustat ? null : segmentat('Curs', 'fitxa-curs', [['primer', '1r'], ['segon', '2n']], fitxa.curs, v => { fitxa.curs = v; canvi(true); pintaBlocs(); actualitzaMolles(); }),
-      fitxa.compost ? null : casella('fitxa-cap', 'Capçalera de l’escola (logotip, Nom i Data)', fitxa.capcalera !== false, v => { fitxa.capcalera = v; canvi(true); }));
+      fitxa.compost ? null : casella('fitxa-cap', 'Capçalera de l’escola (logotip, Nom i Data)', fitxa.capcalera !== false, v => { fitxa.capcalera = v; canvi(true); }),
+      segmentat('«Nom» i «Data»', 'fitxa-caplletra', [['lligada', 'Lligada'], ['pal', 'Pal']], fitxa.capLletra || 'lligada', v => { fitxa.capLletra = v; canvi(true); }),
+      segmentat('Espai entre pautes', 'fitxa-espaiat', [['1', 'Normal'], ['1.5', '1,5'], ['2', 'Doble']], String(fitxa.espaiat || 1), v => { fitxa.espaiat = Number(v); canvi(true); }));
 
     const esCal = fitxa.area === 'caligrafia' && !!fitxa.lletres;
     if (esCal) {

@@ -17,7 +17,7 @@ window.AT = window.AT || {};
   const portada2n = (mes, blocs) => ({ area: 'portada', titol: 'Portada ' + mes.toLowerCase(), blocs });
   const dita = (mes, text, caixesBuides, sanefa) => ({
     area: 'dita', titol: 'Dita ' + mes.toLowerCase(), compost: 'dita',
-    dades: { titol: 'Dita', dita: text, estil: 'puntets', caixesBuides, imatge: null,
+    dades: { titol: 'Dita', dita: text, estil: 'puntets', caixesBuides: 'auto', imatge: null,
       sanefa: Object.assign({ modeSanefa: 'forma', model: 2, resta: 'referencies' }, sanefa), versions: { lligada: true, pal: true } }
   });
   const full = (titol, src, o = {}) => ({ area: 'extres', titol, capcalera: o.capcalera !== false, blocs: [{ tipus: 'imatge', src, alcada: 'auto' }] });
@@ -221,7 +221,7 @@ window.AT = window.AT || {};
       ],
       desembre: () => [
         portada2n('Desembre', [caixaBuida(), img('img:ninot-neu'), sanefaImg('estel-petit', 2)]),
-        dita('Desembre', 'Per Nadal, un pas de pardal; per Sant Esteve, un pas de llebre.', 2, { modeSanefa: 'imatge', imatge: 'img:estel-petit', model: 2, resta: 'buit' }),
+        dita('Desembre', 'Per Santa Llúcia, un pas de puça.', 2, { modeSanefa: 'imatge', imatge: 'img:estel-petit', model: 2, resta: 'buit' }),
         paraules('Paraules de Nadal', ['torró', 'pessebre', 'neula', 'estrella', 'campana', 'regal'], 'El ninot de neu té fred.'),
         grafo('Sanefes en quadrícula', [
           { tipus: 'quadricula', sanefa: 'greca', files: 1, enunciat: 'Continua les sanefes.' },
@@ -338,7 +338,7 @@ window.AT = window.AT || {};
      ja posats al dossier de cada mes com si les mestres els haguessin fet amb l'app. */
   const MESOS_ESCOLA = ['setembre', 'octubre', 'novembre'];
   /* Puja aquest número quan canviïn aquests dossiers: les fitxes posades que ningú no ha tocat s'actualitzen */
-  AT.dossiersEscolaVersio = 2;
+  AT.dossiersEscolaVersio = 3;
   AT.dossiersEscola = {};
   Object.keys(AT.dossiersApp).forEach(curs => {
     AT.dossiersEscola[curs] = {};

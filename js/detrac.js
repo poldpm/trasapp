@@ -244,7 +244,7 @@ window.AT = window.AT || {};
       const svg = s('svg', { width: '62mm', height: '9mm', viewBox: '0 0 62 9' });
       svg.append(s('rect', { x: 0.2, y: 0.25, width: 61.6, height: 8.5, fill: 'none', stroke: GRIS, 'stroke-width': 0.35 }));
       [1, 2].forEach(k => svg.append(s('line', { x1: 1, x2: 61, y1: 0.25 + k * 2.83, y2: 0.25 + k * 2.83, stroke: '#a2a2a2', 'stroke-width': 0.22, 'stroke-dasharray': '0.7 0.6' })));
-      return h('div', { class: 'capb-camp' }, h('span', { class: 'capb-etiqueta' }, text), svg);
+      return h('div', { class: 'capb-camp' }, AT.motor.etiquetaCap(text, fitxa), svg);
     };
     /* un traç de puntets que va del punt verd al vermell, sota el títol */
     const motiu = s('svg', { class: 'detrac-motiu', viewBox: '0 0 60 8', width: '52mm', height: '7mm' });

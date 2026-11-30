@@ -84,7 +84,7 @@ window.AT = window.AT || {};
   /* ---------- Bloc caixa ---------- */
   AT.motor.caixa = function (bloc, fitxa, W) {
     const u = MIDES_CAIXA[bloc.mida] || MIDES_CAIXA.mitjana;
-    const aire = 2.5;
+    const aire = 2.5 + AT.motor.aireExtra(fitxa, u);
     const rowH = 3 * u + aire;
     const avisos = [];
     function fila() {
@@ -207,6 +207,12 @@ window.AT = window.AT || {};
     return AT.motor.fila(Object.assign({}, bloc, { tipus: 'fila', lletra: 'a', columnes: ['buit'] }), fitxa, W);
   };
 
+  /* «Nom:» i «Data:» en lletra lligada (tipografia Escolar) o en pal (majúscules). Mai en impremta. */
+  AT.motor.etiquetaCap = (text, fitxa, maj) => {
+    const pal = maj || (fitxa && fitxa.capLletra === 'pal');
+    return h('span', { class: 'capb-etiqueta ' + (pal ? 'pal' : 'lligada') }, pal ? text.toUpperCase() : text);
+  };
+
   /* ---------- Capçalera B: logotip + «Nom:» i «Data:» amb caixa de pauta ---------- */
   AT.motor.ALCADA_CAPCALERA = 30; // mm (capçalera + espai a sota)
   AT.motor.capcalera = function (fitxa) {
@@ -215,7 +221,7 @@ window.AT = window.AT || {};
       const svg = s('svg', { width: '62mm', height: '9mm', viewBox: '0 0 62 9' });
       const u = 2.9;
       caixaPauta(svg, 0.2, 0.25, 61.6, u);
-      return h('div', { class: 'capb-camp' }, h('span', { class: 'capb-etiqueta' }, maj ? text.toUpperCase() : text), svg);
+      return h('div', { class: 'capb-camp' }, AT.motor.etiquetaCap(text, fitxa, maj), svg);
     };
     return h('div', { class: 'capb' },
       h('img', { class: 'capb-logo', src: AT.LOGO_ESCOLA, alt: 'Vedruna Escorial Vic' }),

@@ -13,6 +13,7 @@ window.AT = window.AT || {};
     return AT.motor.partirLinies(lletra === 'pal' ? String(text || '').toUpperCase() : text, lletra, W() - 8, u);
   };
   const sanefa = d => B(Object.assign({ tipus: 'sanefa', mida: 'gran', model: 2, resta: 'referencies', modeSanefa: 'forma', forma: 'merlets' }, d.sanefa || {}));
+  const aire = alcada => B({ tipus: 'espai', enunciat: '', alcada, invisible: true });
   const imatge = d => B({ tipus: 'imatge', src: d.imatge || null, alcada: 'auto', mida: d.midaImatge || 'gran' });
 
   AT.compostos = {
@@ -44,12 +45,17 @@ window.AT = window.AT || {};
       blocs(f, v) {
         const d = f.dades, estil = d.estil || 'puntets', lletra = v === 'pal' ? 'pal' : 'lligada';
         const titol = (d.titol || 'Dita').trim();
-        const buides = Math.max(0, Number(d.caixesBuides) || 0);
+        const lin = linies(d.dita, lletra, 'mitjana');
+        /* per defecte, tantes caixes per copiar com línies ocupa la dita */
+        const buides = d.caixesBuides === undefined || d.caixesBuides === 'auto' ? lin.length : Math.max(0, Number(d.caixesBuides) || 0);
         return { majuscules: false, blocs: [
           B({ tipus: 'caixa', text: lletra === 'pal' ? titol.toUpperCase() : majuscula(titol), lletra, estil, mida: 'mitjana', amplada: 'parella' }),
-          ...linies(d.dita, lletra, 'mitjana').map(t => B({ tipus: 'caixa', text: t, lletra, estil, mida: 'mitjana' })),
+          ...(lin.length >= 4 ? [] : [aire(6)]),
+          ...lin.map(t => B({ tipus: 'caixa', text: t, lletra, estil, mida: 'mitjana' })),
+          ...(buides ? [aire(lin.length >= 4 ? 2 : 12)] : []),
           ...Array.from({ length: buides }, () => B({ tipus: 'caixa', text: '', lletra, estil: 'buit', mida: 'mitjana' })),
-          ...(d.imatge ? [imatge(d)] : []),
+          /* el dibuix (si n'hi ha) o un espai buit omplen el que sobra: la sanefa queda sempre a baix */
+          d.imatge ? imatge(d) : aire('auto'),
           sanefa(d)] };
       }
     }
