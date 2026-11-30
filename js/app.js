@@ -10,7 +10,6 @@
     if (r === 'inici' || r === '') return AT.vistes.inici();
     if (r === 'fitxes') return AT.vistes.fitxes();
     if (r === 'configuracio') return AT.vistes.configuracio();
-    if (r.startsWith('connecta=')) { connectaAmbEnllac(r.slice(9)); return AT.vistes.configuracio(); }
     if (r.startsWith('fitxa-')) return AT.vistes.editor(r.slice(6));
     const [curs, mes] = r.split('-');
     if (AT.config.cursos[curs] && !mes) return AT.vistes.curs(curs);
@@ -19,24 +18,22 @@
     return AT.vistes.noTrobat();
   }
 
-  /* Enllaç de connexió al Drive que passa una mestra a una altra */
-  async function connectaAmbEnllac(codi) {
-    try {
-      const d = AT.nuvol.llegeixEnllac(codi);
-      await AT.nuvol.connecta(d.url, d.clau);
-      AT.avis('Connectat al Drive de l’escola. Ja veus les fitxes de totes.');
-    } catch (e) { AT.avis(e.message || 'L’enllaç de connexió no és vàlid.', 'error'); }
-    history.replaceState(null, '', '#configuracio');
-    navega();
-  }
-
   /* Indicador del Drive a la barra de dalt */
   const indicador = document.getElementById('estat-drive');
+  if (indicador) indicador.addEventListener('click', e => {
+    /* sense sessió o amb el permís caducat, l'indicador serveix per entrar */
+    if (!AT.nuvol.connectat() || AT.nuvol.estat().estat === 'cal-entrar') {
+      e.preventDefault();
+      AT.nuvol.entra().then(() => AT.avis('Ja hi ets. Les fitxes es desen al Drive de l’escola.'), err => AT.avis(err.message, 'error'));
+    }
+  });
   AT.nuvol.escolta((estat, missatge) => {
     if (!indicador) return;
-    indicador.hidden = estat === 'off';
+    if (!AT.nuvol.configurat()) { indicador.hidden = true; return; }
+    if (estat === 'off') estat = 'entra';
+    indicador.hidden = false;
     indicador.className = 'estat-drive estat-' + estat;
-    const text = { ok: 'Desat al Drive', desant: 'Desant…', error: 'Drive: no s’ha pogut desar' }[estat] || '';
+    const text = { ok: 'Desat al Drive', desant: 'Desant…', error: 'Drive: no s’ha pogut desar', 'cal-entrar': 'Torna a entrar a Google', entra: 'Entra amb Google' }[estat] || '';
     indicador.title = estat === 'error' ? missatge : text;
     indicador.replaceChildren(AT.s('svg', { class: 'icona', width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': 'true' },
       AT.s('path', { d: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' })),

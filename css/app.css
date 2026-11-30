@@ -626,3 +626,4 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
   .barra-app-dins .estat-drive { order: 2; margin-left: auto; }
   .barra-app-dins .nav-principal { order: 3; margin-left: 0; }
 }
+.estat-drive.estat-entra, .estat-drive.estat-cal-entrar { color: var(--granat); background: var(--granat-suau); }

@@ -6,6 +6,14 @@ window.AT = window.AT || {};
 AT.config = {
   versio: '0.8',
 
+  /* Drive de l'escola: identificador de client OAuth de Google Cloud (projecte de l'escola, públic «Intern»),
+     carpeta compartida on es desen les fitxes i domini dels comptes que hi poden entrar. */
+  google: {
+    clientId: '',
+    carpeta: '',
+    domini: 'escorialvic.cat'
+  },
+
   /* Full A4 en mil·límetres. Marges iguals que la «Plantilla fitxes» oficial (72 pt = 25,4 mm). */
   full: {
     amplada: 210,
