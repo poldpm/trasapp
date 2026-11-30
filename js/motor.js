@@ -18,6 +18,7 @@ window.AT = window.AT || {};
       try {
         await Promise.all([
           document.fonts.load('700 100px "Bricolage Grotesque"', 'TRAÇApp 12'),
+          document.fonts.load('400 16px Escolar', 'Nom: Data: àéç'),
           document.fonts.load('700 16px Nunito'),
           document.fonts.load('400 16px Nunito'),
           document.fonts.load('300 16px Nunito', 'ABC123'),

@@ -247,7 +247,7 @@ window.AT = window.AT || {};
       return h('div', { class: 'capb-camp' }, AT.motor.etiquetaCap(text, fitxa), svg);
     };
     /* un traç de puntets que va del punt verd al vermell, sota el títol */
-    const motiu = s('svg', { class: 'detrac-motiu', viewBox: '0 0 60 8', width: '52mm', height: '7mm' });
+    const motiu = s('svg', { class: 'detrac-motiu', viewBox: '0 0 60 8', width: '44mm', height: '6mm' });
     const pts = Array.from({ length: 61 }, (_, i) => { const x = 3 + i * 0.9; return [x, 4 - 2.6 * Math.sin((x - 3) / 54 * 3 * 2 * Math.PI)]; });
     motiu.append(s('path', { d: cami(pts), fill: 'none', stroke: '#810023', 'stroke-width': 0.7, 'stroke-dasharray': '0 1.7', 'stroke-linecap': 'round' }));
     motiu.append(s('circle', { cx: pts[0][0], cy: pts[0][1], r: 1.2, fill: COL.verd }));

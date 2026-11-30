@@ -17,7 +17,7 @@
 
   --f-titol: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
   --f-text: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-fitxa: "Nunito", "Figtree", system-ui, sans-serif;
+  --f-fitxa: "Escolar", "Nunito", "Figtree", system-ui, sans-serif; /* Escolar1: la lletra de l'escola per a enunciats i textos */
 
   --r: 10px;
   --amplada: 1200px;
@@ -388,7 +388,7 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .capcalera + .cos { padding-top: 4.5mm; }
 .full > .cos:first-child { padding-top: 0; }
 .enunciat {
-  margin: 0; font-weight: 700; font-size: 12pt; line-height: 6mm; flex: none;
+  margin: 0; font-weight: 400; font-size: 14pt; line-height: 6mm; flex: none; color: #222;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;
 }
 .fila { display: block; flex: none; }
@@ -431,9 +431,12 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .capb-logo { height: 13mm; width: auto; display: block; }
 .capb-camps { display: flex; flex-direction: column; gap: 3mm; }
 .capb-camp { display: flex; align-items: center; justify-content: flex-end; gap: 3mm; }
-.capb-etiqueta { font: 400 14pt var(--f-fitxa); color: #737373; }
-/* «Nom» i «Data» en lligada: tipografia Escolar de l'escola (pendent del fitxer de la font). */
+.capb-etiqueta { font: 400 14pt var(--f-fitxa); color: #555; }
+/* Tipografia Escolar1 (© Antonio Herrera Infantes): enunciats, textos i «Nom»/«Data» de les fitxes */
+@font-face { font-family: 'Escolar'; src: url('../fonts/escolar.woff2') format('woff2'), url('../fonts/escolar.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
 .capb-etiqueta.lligada { font-family: 'Escolar', var(--f-fitxa); }
+/* L'Escolar té la «x» petita (0,34 de l'eme): s'iguala a la mida de lectura habitual de les fitxes */
+.enunciat, .bloc-text, .capb-etiqueta, .capd-curs { font-size-adjust: 0.47; }
 .capb-etiqueta.pal { letter-spacing: 0.3pt; }
 .espai-buit { flex: none; }
 .capb + .cos { padding-top: 0; }
@@ -503,7 +506,7 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .capd-logo { height: 13mm; width: auto; display: block; }
 .capd-titol { display: flex; flex-direction: column; gap: 0.5mm; border-left: 0.3mm solid #c9bcc1; padding-left: 4mm; }
 .capd-nom { font: 700 17pt var(--f-titol); color: #810023; letter-spacing: -0.01em; line-height: 1; }
-.capd-curs { font: 400 9pt var(--f-fitxa); color: #737373; }
+.capd-curs { font: 400 11pt var(--f-fitxa); font-size-adjust: 0.47; color: #555; }
 .detrac-motiu { display: block; }
 .nivell-full { position: absolute; color: #9a8f93; line-height: 1; }
 .pintor { display: flex; flex-direction: column; gap: 10px; }
