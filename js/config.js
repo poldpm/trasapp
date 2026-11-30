@@ -9,8 +9,8 @@ AT.config = {
   /* Drive de l'escola: identificador de client OAuth de Google Cloud (projecte de l'escola, públic «Intern»),
      carpeta compartida on es desen les fitxes i domini dels comptes que hi poden entrar. */
   google: {
-    clientId: '',
-    carpeta: '',
+    clientId: '831904435191-krp0vt8uh298c1ad4fcetgt3i5b7v6tt.apps.googleusercontent.com',
+    carpeta: '1V1YFmhWW5_dkzEjXUqdU1qjWg7hb59T1',
     domini: 'escorialvic.cat'
   },
 
