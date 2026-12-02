@@ -6,7 +6,12 @@ App web per preparar les fitxes de cal·ligrafia i grafomotricitat de 1r i 2n de
 
 ## Com s'obre
 - Doble clic a `index.html` (cal connexió a internet per carregar les tipografies).
-- O publicada a GitHub Pages: tot són fitxers estàtics, sense instal·lar res.
+- En línia al web de l'escola: https://www.escorialvic.org/trasapp/ (des del 2026-12-02). Tot són fitxers estàtics, sense instal·lar res.
+
+## Com es publica una versió nova
+GitHub ja no serveix l'app. Cada versió nova es prepara en un paquet `trasapp.zip` amb la carpeta `trasapp/` a dins
+(index.html, icona.svg, css/, js/, fonts/ i dades/imatges-escola.js), i en Pol el puja amb el FileZilla a l'arrel del web de l'escola.
+Abans de penjar-la, es passa pel verificador de l'escola (escorialvic.org/verificador/).
 
 ## Com funciona
 1. **Inici**: tria el curs (1r o 2n).
