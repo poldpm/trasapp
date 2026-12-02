@@ -4,7 +4,7 @@
 window.AT = window.AT || {};
 
 AT.config = {
-  versio: '0.9',
+  versio: '0.9.1',
 
   /* Drive de l'escola: identificador de client OAuth de Google Cloud (projecte de l'escola, públic «Intern»),
      carpeta compartida on es desen les fitxes i domini dels comptes que hi poden entrar. */

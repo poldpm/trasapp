@@ -6,7 +6,11 @@
    - envia al Drive cada canvi, uns segons després de fer-lo;
    - porta del Drive els canvis de les altres mestres (en obrir, cada minut i en tornar a la pestanya).
    Si dues mestres canvien la mateixa fitxa, es queda la versió més nova.
-   El permís de Google dura una hora: en caducar, l'app ho renova sola si pot i, si no, demana tornar a entrar. */
+   El permís de Google dura una hora: en caducar, l'app ho renova sola si pot i, si no, demana tornar a entrar.
+   Seguretat (verificador de l'escola): el permís (token) i l'hora en què caduca només són a la memòria de la
+   pàgina, mai al localStorage ni al sessionStorage, perquè en un ordinador compartit ningú no el pugui fer servir
+   després. Al localStorage només hi ha el correu, el nom i que la mestra havia entrat; en tornar a obrir l'app
+   es renova el permís sense preguntar, i si el navegador no ho deixa, surt el botó d'entrar. */
 window.AT = window.AT || {};
 
 (function () {
@@ -20,10 +24,24 @@ window.AT = window.AT || {};
   let clientToken = null, esperantToken = null;
   const escoltes = new Set();
 
-  const llegeixSessio = () => { try { return JSON.parse(localStorage.getItem(CLAU_SESSIO) || 'null'); } catch (e) { return null; } };
-  const desaSessio = s => { try { if (s) localStorage.setItem(CLAU_SESSIO, JSON.stringify(s)); else localStorage.removeItem(CLAU_SESSIO); } catch (e) { /* res */ } };
-  let sessio = llegeixSessio(); // { correu, nom, token, expira, entrat }
-  const tokenValid = () => sessio && sessio.token && sessio.expira > Date.now() + 60000;
+  /* Al localStorage només s'hi desa qui ha entrat: correu, nom i «entrat» (mai el permís) */
+  const desaSessio = s => {
+    try {
+      if (s) localStorage.setItem(CLAU_SESSIO, JSON.stringify({ correu: s.correu, nom: s.nom, entrat: true }));
+      else localStorage.removeItem(CLAU_SESSIO);
+    } catch (e) { /* res */ }
+  };
+  const llegeixSessio = () => {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(CLAU_SESSIO) || 'null'); } catch (e) { s = null; }
+    /* les versions d'abans hi desaven el permís: s'esborra en arrencar */
+    if (s && ('token' in s || 'expira' in s)) desaSessio(s.correu ? s : null);
+    return s && s.correu ? { correu: s.correu, nom: s.nom, entrat: true } : null;
+  };
+  let sessio = llegeixSessio(); // { correu, nom, entrat }
+  let permis = null;            // { token, expira }: NOMÉS a la memòria
+  const tokenValid = () => !!(permis && permis.token && permis.expira > Date.now() + 60000);
+  const posaPermis = r => { permis = { token: r.access_token, expira: Date.now() + (Number(r.expires_in) || 3600) * 1000 }; };
 
   const posaEstat = (e, m = '') => { estat = e; missatge = m; escoltes.forEach(f => f(estat, missatge)); };
   const configurat = () => !!(G().clientId && G().carpeta);
@@ -57,8 +75,8 @@ window.AT = window.AT || {};
   /* ---------- API del Drive ---------- */
   async function api(metode, url, cos, capcaleres) {
     if (!tokenValid()) throw Object.assign(new Error('Cal tornar a entrar amb Google.'), { calEntrar: true });
-    const r = await fetch(url, { method: metode, body: cos, headers: Object.assign({ Authorization: 'Bearer ' + sessio.token }, capcaleres || {}) });
-    if (r.status === 401) { sessio.expira = 0; desaSessio(sessio); throw Object.assign(new Error('Cal tornar a entrar amb Google.'), { calEntrar: true }); }
+    const r = await fetch(url, { method: metode, body: cos, headers: Object.assign({ Authorization: 'Bearer ' + permis.token }, capcaleres || {}) });
+    if (r.status === 401) { permis = null; throw Object.assign(new Error('Cal tornar a entrar amb Google.'), { calEntrar: true }); }
     if (r.status === 403 || r.status === 404) throw new Error('No es pot obrir la carpeta de TRAÇApp al Drive. Demana que te la comparteixin.');
     if (!r.ok) throw new Error('El Drive ha respost amb un error (' + r.status + ').');
     return r.headers.get('content-type') && r.headers.get('content-type').includes('json') ? r.json() : r.text();
@@ -136,8 +154,9 @@ window.AT = window.AT || {};
     async entra() {
       if (!configurat()) throw new Error('El Drive de l’escola encara no està configurat.');
       const r = await demanaToken(sessio ? '' : 'select_account');
-      const nou = { token: r.access_token, expira: Date.now() + (Number(r.expires_in) || 3600) * 1000 };
-      const abans = sessio; sessio = Object.assign({}, sessio || {}, nou);
+      const abans = sessio, permisAbans = permis;
+      posaPermis(r);
+      sessio = Object.assign({}, sessio || {});
       try {
         const qui = await api('GET', `${API}/about?fields=user(displayName,emailAddress)`);
         const correu = (qui.user && qui.user.emailAddress) || '';
@@ -149,12 +168,15 @@ window.AT = window.AT || {};
         sessio.correu = correu; sessio.nom = (qui.user && qui.user.displayName) || correu;
         desaSessio(sessio);
         if (nouUsuari) AT.store.reiniciaSync();
-      } catch (e) { sessio = abans; desaSessio(abans); throw e; }
+      } catch (e) { sessio = abans; permis = permisAbans; desaSessio(abans); throw e; }
       await AT.nuvol.sincronitza();
     },
     surt() {
-      if (sessio && sessio.token && window.google && google.accounts && google.accounts.oauth2) { try { google.accounts.oauth2.revoke(sessio.token, () => {}); } catch (e) { /* res */ } }
-      sessio = null; desaSessio(null); clearTimeout(temporitzador); posaEstat('off');
+      if (permis && permis.token && window.google && google.accounts && google.accounts.oauth2) { try { google.accounts.oauth2.revoke(permis.token, () => {}); } catch (e) { /* res */ } }
+      /* «Surt» ho esborra tot: el permís de la memòria, qui havia entrat i les dades d'una connexió antiga */
+      permis = null; sessio = null; desaSessio(null);
+      try { localStorage.removeItem('artdeltrac.drive'); sessionStorage.removeItem('tracapp-ara-no'); } catch (e) { /* res */ }
+      clearTimeout(temporitzador); posaEstat('off');
     },
 
     /* Sincronitza ara: primer envia el que falta i després porta el que han fet les altres */
@@ -162,7 +184,7 @@ window.AT = window.AT || {};
       if (!AT.nuvol.connectat()) return;
       if (!tokenValid()) {
         /* intenta renovar el permís sense preguntar res; si el navegador no ho deixa, cal un clic */
-        try { await Promise.race([demanaToken(''), new Promise((_, ko) => setTimeout(() => ko(new Error('temps')), 8000))]).then(r => { sessio.token = r.access_token; sessio.expira = Date.now() + (Number(r.expires_in) || 3600) * 1000; desaSessio(sessio); }); }
+        try { await Promise.race([demanaToken(''), new Promise((_, ko) => setTimeout(() => ko(new Error('temps')), 8000))]).then(r => { posaPermis(r); }); }
         catch (e) { posaEstat('cal-entrar', 'El permís de Google ha caducat. Torna a entrar per desar al Drive.'); return; }
       }
       if (enCurs) { tornaAFer = true; return; }
@@ -191,7 +213,9 @@ window.AT = window.AT || {};
   };
 
   /* Sincronització automàtica */
-  if (AT.nuvol.connectat()) posaEstat(tokenValid() ? 'ok' : 'cal-entrar', tokenValid() ? '' : 'Torna a entrar amb Google per desar al Drive.');
+  /* En obrir l'app no hi ha mai permís a la memòria: app.js crida sincronitza(), que el renova sense preguntar
+     i, si no pot, passa a «cal-entrar» (i surt el botó d'entrar) */
+  if (AT.nuvol.connectat()) posaEstat('desant');
   setInterval(() => { if (AT.nuvol.connectat() && document.visibilityState === 'visible' && estat !== 'cal-entrar') AT.nuvol.sincronitza(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (AT.nuvol.connectat() && document.visibilityState === 'visible') AT.nuvol.sincronitza(); });
   window.addEventListener('online', () => { if (AT.nuvol.connectat()) AT.nuvol.sincronitza(); });
