@@ -1,0 +1,32 @@
+// ============================================================
+//  TRAÇApp — el calaix de l'app dins de la base de l'escola
+//  apps/trasapp/fitxes/{id}: una fitxa per document, compartida
+//  entre totes les mestres (nivell baix: cap dada d'alumnes).
+//  · Llegir i escriure: només els mestres de la llista (esMestre()).
+//  · Cada escriptura va signada (qui) i amb l'hora del servidor (passat).
+//  · Mai no s'esborra cap document: una fitxa esborrada es marca
+//    (esborrada: true) perquè l'esborrat arribi a tots els ordinadors.
+//  · Una versió més vella no pot trepitjar una de més nova (modificat).
+//  Fan servir les funcions de la base entrat(), correu() i esMestre().
+// ============================================================
+match /apps/trasapp/fitxes/{id} {
+  function fitxaBona() {
+    let d = request.resource.data;
+    return id.matches('^[A-Za-z0-9_-]{1,80}$')
+      && d.keys().hasAll(['dades', 'modificat', 'esborrada', 'qui', 'passat'])
+      && d.keys().hasOnly(['dades', 'modificat', 'esborrada', 'qui', 'passat'])
+      && d.dades is string && d.dades.size() <= 900000
+      && d.modificat is number && d.modificat > 0
+      && d.modificat <= request.time.toMillis() + 86400000
+      && d.esborrada is bool
+      && (d.esborrada == false || d.dades == '')
+      && d.qui == correu()
+      && d.passat == request.time;
+  }
+  allow get: if esMestre();
+  allow list: if esMestre() && request.query.limit <= 50;
+  allow create: if esMestre() && fitxaBona();
+  allow update: if esMestre() && fitxaBona()
+    && request.resource.data.modificat >= resource.data.modificat;
+  allow delete: if false;
+}

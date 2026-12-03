@@ -272,42 +272,39 @@ window.AT = window.AT || {};
       zona);
   };
 
-  /* ---------- Drive de l'escola ---------- */
+  /* ---------- Fitxes compartides a l'escola (base de l'escola, amb escola.js) ---------- */
   function seccioDrive() {
     const zona = h('section', { class: 'bloc-config', id: 'drive' });
     const pinta = () => {
-      if (!AT.nuvol.configurat()) {
-        zona.replaceChildren(
-          h('h2', null, 'Drive de l’escola'),
-          h('p', null, 'Aviat podràs entrar amb el compte de l’escola i les fitxes es desaran al Drive, compartides amb totes les mestres. Ara per ara es desen en aquest navegador.'));
-        return;
-      }
       const u = AT.nuvol.usuari(), e = AT.nuvol.estat();
       const error = h('p', { class: 'nota-alerta', hidden: true, 'aria-live': 'polite' });
       const entra = async boto => {
         error.hidden = true; boto.disabled = true;
-        try { await AT.nuvol.entra(); AT.avis('Ja hi ets. Les fitxes es desen al Drive de l’escola.'); pinta(); }
+        try { await AT.nuvol.entra(); AT.avis('Ja hi ets. Les fitxes es desen a l’escola.'); pinta(); }
         catch (err) { error.textContent = err.message; error.hidden = false; boto.disabled = false; }
       };
       if (!u) {
         const boto = h('button', { class: 'boto boto-primari boto-google', type: 'button', onclick: () => entra(boto) }, 'Entra amb el compte de l’escola');
         zona.replaceChildren(
-          h('h2', null, 'Drive de l’escola'),
-          h('p', null, 'Entra amb el teu compte @' + AT.config.google.domini + ' i les fitxes es desaran al Drive de l’escola. Hi veuràs les de totes les mestres, des de qualsevol ordinador.'),
+          h('h2', null, 'Fitxes compartides'),
+          h('p', null, 'Entra amb el teu compte @' + AT.config.google.domini + ' i les fitxes es desaran a l’escola. Hi veuràs les de totes les mestres, des de qualsevol ordinador.'),
+          notaPermis(),
           h('div', { class: 'fila-botons' }, boto), error);
         return;
       }
       const botoEntra = h('button', { class: 'boto boto-primari', type: 'button', onclick: () => entra(botoEntra) }, 'Torna a entrar');
       zona.replaceChildren(
-        h('h2', null, 'Drive de l’escola'),
-        h('p', null, 'Has entrat com a ', h('strong', null, u.nom || u.correu), u.nom && u.correu ? ' (' + u.correu + ')' : '', '. Les fitxes es desen al Drive de l’escola i les veuen totes les mestres. Cada canvi s’hi envia sol, uns segons després de fer-lo.'),
-        h('p', { class: 'estat-drive-text estat-' + e.estat }, e.estat === 'error' || e.estat === 'cal-entrar' ? e.missatge : e.estat === 'desant' ? 'Desant al Drive…' : 'Connectat' + (e.ultimaVegada ? ' · última sincronització a les ' + new Date(e.ultimaVegada).toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }) : '')),
+        h('h2', null, 'Fitxes compartides'),
+        h('p', null, e.estat === 'cal-entrar' ? 'Havies entrat com a ' : 'Has entrat com a ', h('strong', null, u.nom || u.correu), u.nom && u.correu ? ' (' + u.correu + ')' : '', '. Les fitxes es desen a la base de l’escola i les veuen totes les mestres. Cada canvi s’hi envia sol, uns segons després de fer-lo.'),
+        h('p', { class: 'estat-drive-text estat-' + e.estat }, e.estat === 'error' || e.estat === 'cal-entrar' ? e.missatge : e.estat === 'desant' ? (e.missatge || 'Desant…') : 'Connectat' + (e.ultimaVegada ? ' · última sincronització a les ' + new Date(e.ultimaVegada).toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }) : '')),
         h('div', { class: 'fila-botons' },
           e.estat === 'cal-entrar' ? botoEntra : h('button', { class: 'boto boto-primari', type: 'button', onclick: async () => { await AT.nuvol.sincronitza(); pinta(); } }, 'Sincronitza ara'),
-          h('button', { class: 'boto', type: 'button', onclick: () => { AT.nuvol.surt(); pinta(); } }, 'Surt')),
-        h('p', { class: 'meta' }, 'Si surts, les fitxes es continuen desant en aquest navegador, però no al Drive.'),
+          h('button', { class: 'boto', type: 'button', onclick: async () => { await AT.nuvol.surt(); pinta(); } }, 'Surt')),
+        h('p', { class: 'meta' }, 'Si surts, les fitxes es continuen desant en aquest navegador, però no a l’escola.'),
+        notaPermis(),
         error);
     };
+    const notaPermis = () => h('p', { class: 'meta' }, 'Google només li diu a TRAÇApp el teu nom i el teu correu: l’app no pot veure el teu Drive ni res més del teu compte. Només hi poden entrar els mestres de la llista de l’escola.');
     pinta();
     AT.nuvol.escolta(() => { if (zona.isConnected) pinta(); });
     return zona;

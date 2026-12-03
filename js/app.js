@@ -3,6 +3,7 @@
    #fitxa-…), així es pot fer servir el botó «enrere» del navegador. */
 (function () {
   const AT = window.AT;
+  if (AT.trasllat) return;   // l'adreça amb «www»: js/adreca.js porta a l'adreça bona
   const vista = document.getElementById('vista');
 
   function ruta() {
@@ -18,8 +19,8 @@
     return AT.vistes.noTrobat();
   }
 
-  /* Finestra d'entrada: en obrir l'app, si la mestra no ha entrat amb el compte de l'escola (o el permís
-     ha caducat i no s'ha pogut renovar sol), apareix al mig de la pantalla. «Ara no» l'amaga fins a la
+  /* Finestra d'entrada: en obrir l'app, la mestra entra amb el compte de l'escola (per seguretat, la sessió
+     només dura mentre l'app és oberta). Apareix al mig de la pantalla. «Ara no» l'amaga fins a la
      propera vegada que s'obri l'app. */
   let llesta = false; // la finestra espera que les tipografies siguin a punt
   function mostraEntrada(motiu) {
@@ -32,7 +33,7 @@
     const tecla = e => { if (e.key === 'Escape') araNo(); };
     const boto = AT.h('button', { type: 'button', class: 'boto boto-primari entrada-boto', onclick: async () => {
       error.hidden = true; boto.disabled = true; boto.textContent = 'Obrint Google…';
-      try { await AT.nuvol.entra(); tanca(); AT.avis('Ja hi ets. Les fitxes es desen al Drive de l’escola.'); }
+      try { await AT.nuvol.entra(); tanca(); AT.avis('Ja hi ets. Les fitxes es desen a l’escola.'); }
       catch (e) { error.textContent = e.message; error.hidden = false; boto.disabled = false; boto.replaceChildren(logoG(), 'Entra amb el compte de l’escola'); }
     } }, logoG(), tornar ? 'Torna a entrar' : 'Entra amb el compte de l’escola');
     const logo = AT.marca.logo({ u: 22 });
@@ -41,8 +42,9 @@
         AT.h('div', { class: 'entrada-logo' }, logo),
         AT.h('h2', { id: 'entrada-titol', class: 'entrada-titol' }, tornar ? 'Torna a entrar' : 'Benvinguda a TRAÇApp'),
         AT.h('p', { class: 'entrada-text' }, tornar
-          ? 'El permís de Google ha caducat. Torna a entrar perquè les fitxes es continuïn desant al Drive de l’escola.'
-          : 'Entra amb el teu compte @' + AT.config.google.domini + '. Així les fitxes es desen al Drive de l’escola i hi tens les de totes les mestres.'),
+          ? 'Per seguretat, cada vegada que obres TRAÇApp has d’entrar amb el compte de l’escola. Així les fitxes es continuen desant a l’escola.'
+          : 'Entra amb el teu compte @' + AT.config.google.domini + '. Així les fitxes es desen a l’escola i hi tens les de totes les mestres.'),
+        AT.h('p', { class: 'entrada-nota' }, 'Google només li diu a TRAÇApp el teu nom i el teu correu. L’app no pot veure el teu Drive ni res més del teu compte.'),
         boto, error,
         AT.h('button', { type: 'button', class: 'entrada-ara-no', onclick: araNo }, 'Ara no')));
     document.body.append(capa);
@@ -60,13 +62,13 @@
   }
   AT.mostraEntrada = mostraEntrada;
 
-  /* Indicador del Drive a la barra de dalt */
+  /* Indicador de l'escola a la barra de dalt (les fitxes desades a la base de l'escola) */
   const indicador = document.getElementById('estat-drive');
   if (indicador) indicador.addEventListener('click', e => {
     /* sense sessió o amb el permís caducat, l'indicador serveix per entrar */
     if (!AT.nuvol.connectat() || AT.nuvol.estat().estat === 'cal-entrar') {
       e.preventDefault();
-      AT.nuvol.entra().then(() => AT.avis('Ja hi ets. Les fitxes es desen al Drive de l’escola.'), err => AT.avis(err.message, 'error'));
+      AT.nuvol.entra().then(() => AT.avis('Ja hi ets. Les fitxes es desen a l’escola.'), err => AT.avis(err.message, 'error'));
     }
   });
   AT.nuvol.escolta((estat, missatge) => {
@@ -76,8 +78,8 @@
     if (estat === 'off') estat = 'entra';
     indicador.hidden = false;
     indicador.className = 'estat-drive estat-' + estat;
-    const text = { ok: 'Desat al Drive', desant: 'Desant…', error: 'Drive: no s’ha pogut desar', 'cal-entrar': 'Torna a entrar a Google', entra: 'Entra amb Google' }[estat] || '';
-    indicador.title = estat === 'error' ? missatge : text;
+    const text = { ok: 'Desat a l’escola', desant: 'Desant…', error: 'No s’ha pogut desar', 'cal-entrar': 'Entra', entra: 'Entra' }[estat] || '';
+    indicador.title = estat === 'error' || (estat === 'desant' && missatge) ? missatge : estat === 'ok' ? 'Les fitxes es desen a la base de l’escola' : estat === 'desant' ? text : 'Entra amb el compte de l’escola';
     indicador.replaceChildren(AT.s('svg', { class: 'icona', width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': 'true' },
       AT.s('path', { d: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' })),
       document.createTextNode(text));

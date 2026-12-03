@@ -78,7 +78,11 @@ window.AT = window.AT || {};
           c.height = Math.round(img.height * f);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           const esPng = fitxer.type === 'image/png' || fitxer.type === 'image/svg+xml' || fitxer.type === 'image/webp';
-          resol(c.toDataURL(esPng ? 'image/png' : 'image/jpeg', 0.88));
+          let url = c.toDataURL(esPng ? 'image/png' : 'image/jpeg', 0.88);
+          /* una imatge amb transparència molt pesada passa a WebP (també transparent i molt més lleugera):
+             cada fitxa ha de cabre a la base de l'escola (1 MB com a molt) */
+          if (esPng && url.length > 300000) { const w = c.toDataURL('image/webp', 0.9); if (w.startsWith('data:image/webp') && w.length < url.length) url = w; }
+          resol(url);
         };
         img.src = lector.result;
       };

@@ -6,12 +6,19 @@ App web per preparar les fitxes de cal·ligrafia i grafomotricitat de 1r i 2n de
 
 ## Com s'obre
 - Doble clic a `index.html` (cal connexió a internet per carregar les tipografies).
-- En línia al web de l'escola: https://www.escorialvic.org/trasapp/ (des del 2026-12-02). Tot són fitxers estàtics, sense instal·lar res.
+- En línia al web de l'escola: https://escorialvic.org/trasapp/ (des del 2026-12-02). Tot són fitxers estàtics, sense instal·lar res.
+  Si s'obre amb «www», `js/adreca.js` porta a l'adreça sense «www» (la peça de l'escola només es carrega des d'allà) i hi passa les fitxes que la mestra tenia al navegador (`trasllat.html`).
 
 ## Com es publica una versió nova
 GitHub ja no serveix l'app. Cada versió nova es prepara en un paquet `trasapp.zip` amb la carpeta `trasapp/` a dins
-(index.html, icona.svg, css/, js/, fonts/ i dades/imatges-escola.js), i en Pol el puja amb el FileZilla a l'arrel del web de l'escola.
-Abans de penjar-la, es passa pel verificador de l'escola (escorialvic.org/verificador/).
+(index.html, trasllat.html, icona.svg, firestore-trasapp.rules, css/, js/, fonts/ i dades/imatges-escola.js), i en Pol el puja amb el FileZilla a l'arrel del web de l'escola.
+Abans de penjar-la, es passa pel verificador de l'escola (escorialvic.org/verificador/), nivell baix.
+
+Proves (amb `poldpm/escola-dades` al costat, amb `npm ci` fet), des de la carpeta escola-dades:
+
+```bash
+npx firebase emulators:exec --only firestore,auth --project demo-escola --config firebase/firebase.json "node ../trasapp/proves/prova-regles.js && node ../trasapp/proves/prova-app.js"
+```
 
 ## Com funciona
 1. **Inici**: tria el curs (1r o 2n).
@@ -23,7 +30,7 @@ Abans de penjar-la, es passa pel verificador de l'escola (escorialvic.org/verifi
 7. **Dossier TRAÇApp**: a cada mes, al costat d'«Imprimeix el dossier», un dossier ja fet per l'app. De desembre a juny és una proposta amb el mateix format (portada amb la dita del mes, lletres o paraules, endevinalla, grafomotricitat, mandala). S'obre en una finestra per revisar-lo fitxa per fitxa, es pot imprimir o passar al dossier propi.
    Els dibuixos dels dossiers reals són a dades/imatges-escola.js (retallats dels PDF de l'escola amb eines/retalla-dossiers.py).
 - **Tipografies**: les lletres de l'escola (dades/lletres.json, amb fletxes i punts verd i vermell) només surten com a exemple, a la mostra de dalt de les fitxes de lletres. Tots els exercicis (files de lletres, paraules, frases, dites, endevinalles i portades) i els textos van amb l'Escolar1, i el text per resseguir, amb l'Escolar4 Puntos (fonts/, js/escolar.js). Decisió de la direcció del 30-11-2026.
-8. **Drive de l'escola**: cada mestra entra amb el seu compte @escorialvic.cat («Entra amb Google») i les fitxes es desen, a més del navegador, en una carpeta compartida del Drive (un fitxer JSON per fitxa; el Drive en guarda l'historial de versions). Es configura a `js/config.js` (`google.clientId`: client OAuth web d'un projecte de Google Cloud de l'escola amb públic «Intern» i l'API del Drive; `google.carpeta`: id de la carpeta). Si dues mestres canvien la mateixa fitxa, es queda la més nova.
+8. **Fitxes compartides a l'escola** (des de la versió 1.0.0, 3-12-2026): cada mestra entra amb el seu compte @escorialvic.cat amb la peça de l'escola, `escola.js` (només hi entren els mestres de la llista de l'escola). Google només dona a l'app el nom i el correu: **cap permís sobre el Drive** ni sobre res més. Les fitxes es desen, a més del navegador, al calaix de TRAÇApp dins de la base de l'escola (`apps/trasapp/fitxes/{id}`, un document per fitxa), amb les regles de `firestore-trasapp.rules`. Si dues mestres canvien la mateixa fitxa, es queda la més nova. La sessió només dura mentre l'app és oberta (norma de l'escola). Abans (fins a la 0.9.1) es desaven al Drive amb el permís de tot el Drive: es va treure per seguretat.
 9. **Editor**: capçalera (títol, curs), **lletres de la fitxa** i **mostra** sota la capçalera, i blocs: files de pauta (cada columna pot ser model, model amb fletxes, gris, puntets, només punts o en blanc), paraules o frase, traç i espai per dibuixar. Les files poden fer referència a «1a lletra de la fitxa», «2a lletra»…, i així tota la fitxa canvia quan canvien les lletres. La fitxa es veu a mida real a la dreta, es desa sola i s'imprimeix o es desa en PDF amb el botó granat.
 
 Les fitxes es desen al navegador de cada ordinador. A **Configuració** es fan còpies de seguretat (.json) per passar fitxes d'un ordinador a un altre. El logotip de l'escola ja va inclòs a la capçalera de totes les fitxes (`js/logo-escola.js`). La q és la de la lletra lligada amb cua (decisió de l'escola del 30-11-2026): s'uneix amb la u com qualsevol lletra.
@@ -36,6 +43,8 @@ Les fitxes es desen al navegador de cada ordinador. A **Configuració** es fan c
 | `js/editor.js` | Editor de fitxes i impressió. |
 | `js/vistes.js` | Pantalles d'inici, curs, models, fitxes desades i configuració. |
 | `js/store.js` | Desament al navegador, exportació i importació. |
+| `js/nuvol.js` | Entrar amb el compte de l'escola i compartir les fitxes a la base de l'escola. |
+| `firestore-trasapp.rules` | Les regles del calaix de TRAÇApp a la base de l'escola. |
 | `css/app.css` | Estils de l'app i del full imprès. |
 | `construeix-artifact.js` | Genera una sola pàgina per a la previsualització a claude.ai. |
 

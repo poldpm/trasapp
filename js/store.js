@@ -1,14 +1,14 @@
 /* TRAÇApp — desament local (al navegador d'aquest ordinador)
    Les fitxes es guarden a localStorage. Si el navegador no ho permet
    (finestra privada, dades bloquejades) l'app continua funcionant en memòria.
-   Si l'escola ha connectat el Drive (js/nuvol.js), cada canvi també s'hi envia:
+   Quan la mestra ha entrat amb el compte de l'escola (js/nuvol.js), cada canvi també s'envia a la base de l'escola:
    - «tombes»: fitxes esborrades (id → data), perquè l'esborrat arribi als altres ordinadors;
-   - «sync.enviats»: la data de cada fitxa que el Drive ja té, per saber què falta enviar. */
+   - «sync.enviats»: la data de cada fitxa que la base ja té, per saber què falta enviar. */
 window.AT = window.AT || {};
 
 (function () {
   const CLAU = 'artdeltrac.v1';
-  let dades = { fitxes: [], config: { logo: null, titolDefecte: 'Art del traç' }, tombes: {}, sync: { enviats: {}, ultim: 0 } };
+  let dades = { fitxes: [], config: { logo: null, titolDefecte: 'Art del traç' }, tombes: {}, sync: { enviats: {}, ultim: 0, desti: 'base' } };
   let persistent = true;
 
   function llegeix() {
@@ -18,6 +18,9 @@ window.AT = window.AT || {};
         const d = JSON.parse(t);
         dades = { fitxes: Array.isArray(d.fitxes) ? d.fitxes : [], config: Object.assign(dades.config, d.config || {}),
           tombes: d.tombes || {}, sync: Object.assign({ enviats: {}, ultim: 0 }, d.sync || {}) };
+        /* Abans les fitxes es desaven al Drive; ara, a la base de l'escola: tot el que hi ha en aquest
+           navegador s'hi ha d'enviar (el que la base ja té igual no es torna a enviar) */
+        if (dades.sync.desti !== 'base') dades.sync = { enviats: {}, ultim: 0, desti: 'base' };
       }
     } catch (e) { persistent = false; }
   }
@@ -37,7 +40,11 @@ window.AT = window.AT || {};
     }
   }
 
-  /* Desa sense avisar el Drive (per als canvis que ja venen del Drive) */
+  /* Els dossiers de l'escola (setembre a novembre) que ningú no ha tocat: tots els navegadors els tenen
+     iguals, o sigui que no cal enviar-los a la base */
+  const intacta = f => /^e-/.test(f.id) && !(f.modificat > f.creat);
+
+  /* Desa sense avisar la base (per als canvis que ja venen de la base) */
   function escriuSenseEnviar() {
     try { localStorage.setItem(CLAU, JSON.stringify(dades)); } catch (e) { /* ja s'avisa a escriu() */ }
   }
@@ -181,7 +188,7 @@ window.AT = window.AT || {};
     },
 
     /* Les fitxes que fa l'app passen a tenir identificador fix (el mateix a tots els ordinadors), perquè
-       en compartir-les al Drive no es dupliquin. Només les que ningú no ha tocat; la resta es respecten. */
+       en compartir-les no es dupliquin. Només les que ningú no ha tocat; la resta es respecten. */
     fixaIdentificadors() {
       if (dades.config.idsFixos) return false;
       const fixa = (locals, noves) => locals.forEach(f => {
@@ -261,11 +268,11 @@ window.AT = window.AT || {};
       if (dades.fitxes.length !== abans) escriu();
     },
 
-    /* ---------- Drive de l'escola (ho fa servir js/nuvol.js) ---------- */
-    /* El que el Drive encara no té: fitxes noves o canviades i fitxes esborrades */
+    /* ---------- Base de l'escola (ho fa servir js/nuvol.js) ---------- */
+    /* El que la base encara no té: fitxes noves o canviades i fitxes esborrades */
     pendents() {
       const env = dades.sync.enviats, out = [];
-      dades.fitxes.forEach(f => { if (!f.esborrany && env[f.id] !== f.modificat) out.push(f); });
+      dades.fitxes.forEach(f => { if (!f.esborrany && env[f.id] !== f.modificat && !intacta(f)) out.push(f); });
       Object.keys(dades.tombes).forEach(id => { if (env[id] !== -dades.tombes[id]) out.push({ id, esborrada: true, modificat: dades.tombes[id] }); });
       return out;
     },
@@ -274,7 +281,7 @@ window.AT = window.AT || {};
       escriuSenseEnviar();
     },
     ultimaRecepcio: () => dades.sync.ultim || 0,
-    /* Aplica el que arriba del Drive: guanya sempre la versió més nova. Torna quantes fitxes han canviat. */
+    /* Aplica el que arriba de la base: guanya sempre la versió més nova. Torna quantes fitxes han canviat. */
     aplicaRemot(llista, ara) {
       let n = 0;
       llista.forEach(r => {
@@ -300,8 +307,8 @@ window.AT = window.AT || {};
       escriuSenseEnviar();
       return n;
     },
-    /* En connectar un Drive nou, tot s'hi ha d'enviar de nou */
-    reiniciaSync() { dades.sync = { enviats: {}, ultim: 0 }; escriuSenseEnviar(); },
+    /* Tot s'ha d'enviar de nou */
+    reiniciaSync() { dades.sync = { enviats: {}, ultim: 0, desti: 'base' }; escriuSenseEnviar(); },
 
     exporta() {
       return JSON.stringify({ app: 'tracapp', versio: AT.config.versio, exportat: new Date().toISOString(), fitxes: dades.fitxes }, null, 1);

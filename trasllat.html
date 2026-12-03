@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>TRAÇApp · trasllat de les fitxes</title>
+</head>
+<body>
+<script>
+/* TRAÇApp — rep les fitxes que una mestra tenia al navegador amb l'adreça «www» (js/adreca.js) i les ajunta
+   amb les d'aquesta adreça: de cada fitxa es queda la versió més nova, i els esborrats es respecten.
+   Només accepta missatges de la mateixa adreça amb «www». */
+(function () {
+  const CLAU = 'artdeltrac.v1';
+  const ambWww = location.protocol + '//www.' + location.host;
+  function ajunta(a, b) {
+    const fitxes = new Map();
+    (a.fitxes || []).concat(b.fitxes || []).forEach(f => {
+      if (!f || !f.id) return;
+      const ja = fitxes.get(f.id);
+      if (!ja || (f.modificat || 0) > (ja.modificat || 0)) fitxes.set(f.id, f);
+    });
+    const tombes = Object.assign({}, a.tombes || {});
+    Object.keys(b.tombes || {}).forEach(id => { tombes[id] = Math.max(tombes[id] || 0, b.tombes[id]); });
+    Object.keys(tombes).forEach(id => {
+      const f = fitxes.get(id);
+      if (!f) return;
+      if (tombes[id] >= (f.modificat || 0)) fitxes.delete(id); else delete tombes[id];
+    });
+    const ca = a.config || {}, cb = b.config || {};
+    const config = Object.assign({}, ca, cb, { dossiersEscola: Object.assign({}, ca.dossiersEscola, cb.dossiersEscola) });
+    return { fitxes: [...fitxes.values()], config, tombes, sync: { enviats: {}, ultim: 0 } };
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== ambWww || !e.data || e.data.tipus !== 'tracapp-trasllat') return;
+    let ok = false;
+    try {
+      const venen = JSON.parse(e.data.dades);
+      const aqui = JSON.parse(localStorage.getItem(CLAU) || 'null');
+      localStorage.setItem(CLAU, JSON.stringify(aqui ? ajunta(aqui, venen) : ajunta({}, venen)));
+      ok = true;
+    } catch (err) { ok = false; }
+    e.source.postMessage({ tipus: 'tracapp-trasllat-fet', ok }, e.origin);
+  });
+})();
+</script>
+</body>
+</html>

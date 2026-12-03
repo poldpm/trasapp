@@ -316,7 +316,7 @@ window.AT = window.AT || {};
 
   /* Converteix les definicions en fitxes completes (encara sense desar) */
   /* Les fitxes que fa l'app tenen un identificador fix (el mateix a tots els ordinadors) i una data fixa:
-     així, quan es comparteixen al Drive, no es dupliquen i qualsevol canvi d'una mestra hi passa per davant. */
+     així, quan es comparteixen entre mestres, no es dupliquen i qualsevol canvi d'una mestra hi passa per davant. */
   const DATA_BASE = Date.UTC(2026, 8, 1);
   function construeix(def, curs, mes, proposta, ara = DATA_BASE) {
     return def().map((d, i) => {

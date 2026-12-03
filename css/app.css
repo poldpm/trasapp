@@ -647,6 +647,7 @@ h1, h2, h3 { font-family: var(--f-titol); font-weight: 600; text-wrap: balance; 
 .entrada-text { margin: 0; color: var(--tinta-2); font-size: 16px; line-height: 1.5; max-width: 34ch; }
 .entrada-boto { width: 100%; justify-content: center; gap: 12px; min-height: 52px; font-size: 16px; margin-top: 6px; }
 .entrada-boto .logo-g { background: #fff; border-radius: 50%; padding: 3px; width: 26px; height: 26px; flex: none; }
+.entrada-nota { margin: 0; color: var(--tinta-2); font-size: 13px; line-height: 1.45; max-width: 36ch; }
 .entrada-error { margin: 0; color: var(--perill); font-weight: 600; font-size: 14px; }
 .entrada-ara-no { background: none; border: 0; color: var(--tinta-2); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px 12px; min-height: 40px; }
 .entrada-ara-no:hover { color: var(--tinta); }
